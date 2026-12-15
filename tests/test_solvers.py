@@ -69,6 +69,40 @@ def test_solution_grid_and_metadata() -> None:
     assert solution.h == pytest.approx(0.1)
 
 
+@pytest.mark.parametrize("method", METHOD_KEYS)
+def test_all_methods_preserve_initial_condition_and_grid_length(method: str) -> None:
+    solution = solve_fixed_steps(
+        lambda x, y: -2.0 * y + x,
+        x0=0.0,
+        y0=1.0,
+        x_end=3.0,
+        n_steps=30,
+        method=method,
+    )
+    assert solution.x.shape == solution.y.shape == (31,)
+    assert solution.x[0] == 0.0
+    assert solution.x[-1] == 3.0
+    assert solution.y[0] == 1.0
+
+
+def test_methods_have_expected_accuracy_on_exponential_problem() -> None:
+    exact_at_end = np.exp(1.0)
+    errors = {}
+    for method in METHOD_KEYS:
+        solution = solve_fixed_steps(
+            lambda x, y: y, x0=0.0, y0=1.0, x_end=1.0, n_steps=20, method=method
+        )
+        errors[method] = abs(solution.y[-1] - exact_at_end)
+
+    # Reference values on y' = y, y(0) = 1, x in [0, 1] with N = 20:
+    # Euler 6.5e-2, improved Euler 1.1e-3, RK4 1.4e-7.  The loose ceilings keep
+    # the test meaningful without hard-coding platform-specific last digits.
+    assert 0.0 < errors["euler"] < 0.07
+    assert 0.0 < errors["improved_euler"] < 2e-3
+    assert 0.0 < errors["rk4"] < 1e-5
+    assert errors["euler"] > errors["improved_euler"] > errors["rk4"]
+
+
 def test_grid_lands_on_endpoint_when_target_step_does_not_divide_interval() -> None:
     step_count = n_steps_for_target_h(0.0, 3.0, 0.4)
     assert step_count == 8

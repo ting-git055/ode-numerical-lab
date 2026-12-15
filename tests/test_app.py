@@ -83,6 +83,22 @@ def test_invalid_interval_is_reported_as_error_not_exception() -> None:
     assert "x_end 必须大于起点 x0" in app.error[0].value
 
 
+def test_nonfinite_rhs_is_reported_as_error_not_exception() -> None:
+    app = _fresh_app()
+    app.text_input[0].set_value("sqrt(-1)").run()
+    assert not app.exception
+    assert app.error
+    assert "非有限" in app.error[0].value
+
+
+def test_nonfinite_exact_solution_is_reported_as_error_not_exception() -> None:
+    app = _fresh_app()
+    app.text_input[1].set_value("sqrt(-x)").run()
+    assert not app.exception
+    assert app.error
+    assert "非有限" in app.error[0].value
+
+
 def test_reference_solution_initial_mismatch_warns() -> None:
     app = _fresh_app()
     app.text_input[1].set_value("x + 2").run()

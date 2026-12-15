@@ -49,6 +49,7 @@ def test_precedence_is_preserved() -> None:
 def test_unicode_minus_and_pi_are_normalised() -> None:
     rhs = build_expression("2×y − π", ("x", "y"))
     assert rhs(0.0, 2.0) == pytest.approx(4.0 - np.pi)
+    assert build_expression("（x＋1）÷2", ("x",))(3.0) == pytest.approx(2.0)
 
 
 @pytest.mark.parametrize(

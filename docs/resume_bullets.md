@@ -21,14 +21,16 @@ GitHub 仓库：<https://github.com/ting-git055/ode-numerical-lab>
 - 针对 `y' = -2y + x, y(0)=1` 构造步长减半实验（`N = 20 → 640`），实测末级观测收敛阶为
   **1.006 / 2.010 / 4.011**，与理论阶 1 / 2 / 4 一致；在 `y' = y` 上复核为 0.998 / 1.998 / 3.987，
   并分析了 RK4 末级误差接近 `float64` 舍入下限导致观测阶略降的现象。
-- 以 **73 项 pytest / Streamlit AppTest** 覆盖三种算法、安全表达式解析、误差与收敛阶估计、页面交互；
-  配套固定版本依赖、实验复现脚本（`--check` 模式）、GitHub Actions 工作流、真实运行截图和 10 秒演示 GIF。
+- 以 **79 项 pytest / Streamlit AppTest** 覆盖三种算法、安全表达式解析、误差与收敛阶估计及页面交互，
+  包括已知解析解误差范围、输出长度 `N+1` 与初值守恒、非整除步长对齐、收敛阶接近 1/2/4，以及
+  非法表达式、`x_end <= x0` 和非有限值的可读错误提示；配套固定版本依赖、实验复现脚本（`--check` 模式）、
+  GitHub Actions 工作流、真实运行截图和 10 秒演示 GIF。
 
 ### 更短的三条版本
 
 - 用 NumPy 从零实现欧拉法、改进欧拉法和 RK4，支持自定义一阶 ODE、初值和步长，统一网格对比三种方法。
 - 用 Streamlit + Plotly 实现交互式实验台，实时展示数值解/精确解、误差曲线、误差表和观测收敛阶，支持 CSV 导出。
-- 构造基准方程步长减半实验，实测末级收敛阶 1.006 / 2.010 / 4.011（理论 1 / 2 / 4）；73 项测试通过。
+- 构造基准方程步长减半实验，实测末级收敛阶 1.006 / 2.010 / 4.011（理论 1 / 2 / 4）；79 项测试通过。
 
 ## 面试时可以讲清楚的六个点
 
@@ -48,18 +50,19 @@ GitHub 仓库：<https://github.com/ting-git055/ode-numerical-lab>
    - 目标步长不一定整除区间；取 `N = ceil(L/h_target)` 后，实际步长不大于目标步长且终点一定在网格上，
      三种方法可在同一组网格点上比较。
 6. **边界与取舍**
-   - 只做标量一阶 ODE 和固定步长显式方法；不涵盖自适应步长、刚性方程或方程组。
-   - 精确解由使用者提供，应用只检查初始点处的一致性，不做符号求解。
+   - 只支持一阶标量 ODE；只做固定步长显式单步法，不适用于刚性方程的一般性求解；不涵盖自适应步长或方程组。
+   - 误差分析需要精确解或可信参考解；当前只接受使用者提供的解析精确解，应用只检查初始点处的一致性，不做符号求解。
+   - `float64` 下步长过小时会进入舍入误差平台，观测阶会波动；本实验在 `y'=y, N=640` 的 RK4 上已经观察到这一现象。
    - 每步右端函数求值次数为欧拉 1 次、改进欧拉 2 次、RK4 4 次；项目没有做运行时间基准，
      因此简历里不应写“最快”或“性能提升 X 倍”。
-   - 项目形态是本地 Streamlit 应用，不是已上线服务；GIF 和截图都来自真实运行。
+   - 项目形态是本地 Streamlit 应用，现在是已发布的 GitHub 仓库，但不是已部署的在线服务；GIF 和截图都来自真实运行。
 
 ## 表达时的注意事项
 
 - 推荐写“实测末级观测收敛阶”，而不是“证明了所有情况下都是 4 阶”。
 - 推荐写“本地 Streamlit 交互实验台”，不要写“在线平台”或“已部署”，除非后续真的完成部署。
 - 不要写“基于深度学习”“调用大模型接口”等与本项目无关的技术标签；这是一个数值分析 / 科学计算项目。
-- 73 项测试、1.006 / 2.010 / 4.011、0.998 / 1.998 / 3.987 这些数字都能在仓库中复核，
+- 79 项测试、1.006 / 2.010 / 4.011、0.998 / 1.998 / 3.987 这些数字都能在仓库中复核，
   面试前可以打开 `results/` 和 `docs/images/` 对照说明。
 - 若简历空间只够一行，使用：“用 NumPy 实现欧拉法、改进欧拉法与 RK4，基于 Streamlit + Plotly
   构建可调步长的 ODE 数值实验台，并通过步长减半实验实测收敛阶（1.006 / 2.010 / 4.011）。”
@@ -71,7 +74,7 @@ GitHub 仓库：<https://github.com/ting-git055/ode-numerical-lab>
 | 末级观测阶 1.006 / 2.010 / 4.011 | [`results/benchmark_convergence.csv`](../results/benchmark_convergence.csv) 最后三行；[`docs/experiment_report.md`](experiment_report.md) |
 | 第二算例 0.998 / 1.998 / 3.987 | [`results/validation_exponential_convergence.csv`](../results/validation_exponential_convergence.csv) |
 | `h=0.1` 误差表 | [`results/benchmark_summary.csv`](../results/benchmark_summary.csv) |
-| 73 项测试通过 | `python -m pytest -q`；测试位于 [`tests/`](../tests/) |
+| 79 项测试通过 | `python -m pytest -q`；测试位于 [`tests/`](../tests/) |
 | 实验可复现 | `python scripts/run_experiments.py --check`；GitHub Actions 的 CI 已在 `main` 上通过，配置见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
 | 界面与 10 秒 GIF | [`docs/images/`](images/)、[`docs/demo.gif`](demo.gif)；由 [`scripts/capture_assets.py`](../scripts/capture_assets.py) 生成 |
 | 项目形态与运行方法 | [`README.md`](../README.md) |

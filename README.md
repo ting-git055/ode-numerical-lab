@@ -5,7 +5,7 @@
 [GitHub 仓库](https://github.com/ting-git055/ode-numerical-lab) ·
 [![CI](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml)
 
-`Python 3.11` · `NumPy 2.4.6` · `Streamlit 1.68.0` · `Plotly 7.1.0` · `73 项测试通过`
+`Python 3.11` · `NumPy 2.4.6` · `Streamlit 1.68.0` · `Plotly 7.1.0` · `79 项测试通过`
 
 ![ODE 数值解法实验台界面](docs/images/app-overview.png)
 
@@ -25,7 +25,7 @@
   并自动执行 `N = 20 → 640` 的步长减半实验，估计每种方法的观测收敛阶。
 - **交互式可视化**：用 Streamlit 搭建实验台界面，用 Plotly 绘制可缩放、可悬停的图形；
   提供误差表与结果 CSV 下载。
-- **可复现的工程配套**：固定依赖版本、命令行实验脚本、73 项 pytest / Streamlit AppTest 测试、
+- **可复现的工程配套**：固定依赖版本、命令行实验脚本、79 项 pytest / Streamlit AppTest 测试、
   GitHub Actions 工作流、真实运行截图和 10 秒演示 GIF。
 
 ## 演示
@@ -191,7 +191,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-当前测试结果：**73 passed**。
+当前测试结果：**79 passed**。
 
 ### 复现实验数据
 
@@ -217,7 +217,7 @@ python scripts/capture_assets.py --url http://127.0.0.1:8501
 脚本使用 Selenium 驱动本机 Edge（也支持 `--browser chrome`）截取真实页面并合成 10 秒 GIF；
 首次使用由 Selenium Manager 解析浏览器驱动。没有浏览器环境时不影响应用运行与测试，仓库内已提交现成图片。
 
-## 输入规则与界面说明
+## 输入规则、表达式安全与界面说明
 
 - 右端函数 `f(x, y)` 支持变量 `x`、`y`，常量 `pi`、`e`，运算符 `+ - * / **`（也可写 `^`），
   以及 `sin`、`cos`、`tan`、`asin`、`acos`、`atan`、`sinh`、`cosh`、`tanh`、`exp`、`log`/`ln`、`log10`、`sqrt`、`abs`、`sign`、`floor`、`ceil`。
@@ -228,6 +228,17 @@ python scripts/capture_assets.py --url http://127.0.0.1:8501
 - 取消勾选“使用精确解计算误差”后，仅展示数值解，误差曲线、误差表和收敛阶实验会隐藏。
 - 侧边栏的目标步长会按上述取整规则自动对齐到区间端点；主界面的“有效步长 h”与“步数 N”显示真正参与计算的网格。
 - 若右端函数返回非有限值或显式迭代发散（例如步长对当前方程过大），应用会报错并提示缩小步长，而不会静默给出图线。
+
+### 表达式解析与安全
+
+`ode_lab/expressions.py` 不使用 `eval` / `exec`，而是先解析表达式语法树，再按白名单直接解释执行：
+
+- **变量限制**：`f(x, y)` 只能使用变量 `x`、`y`；精确解只能使用 `x`；常量仅 `pi`、`e`。
+- **函数白名单**：只允许 `sin`、`cos`、`tan`、`asin`、`acos`、`atan`、`sinh`、`cosh`、`tanh`、`exp`、`log`/`ln`、`log10`、`sqrt`、`abs`、`sign`、`floor`、`ceil`。
+- **语法白名单**：只允许数字、变量、一元正负号、`+ - * / **`（`^` 会归一化为 `**`）和函数调用；属性访问、下标、字符串、lambda、列表/集合推导式、比较、布尔运算、关键字参数和任意导入都会被拒绝。
+- **规模限制**：表达式最长 240 个字符，AST 节点数不超过 250 个，避免超长或过于复杂的输入。
+- **错误处理**：语法错误、未知变量/函数、非法语法会被转换成中文的 `ExpressionError`；求解过程中的非有限值、溢出和发散由 `SolverError` 捕获，并在界面上显示为可读错误，而不是直接抛出 traceback。
+- **输入归一化**：支持 Unicode 减号、全角括号、`×`、`÷`、`π` 等常见写法；乘法仍需显式写出（例如 `2*x` 而不是 `2x`）。
 
 ## 项目结构
 
@@ -244,7 +255,7 @@ ode-numerical-lab/
 ├── scripts/
 │   ├── run_experiments.py            # 生成 / 校验可复现实验数据
 │   └── capture_assets.py             # 截屏与 10 秒 GIF
-├── tests/                            # 73 项测试
+├── tests/                            # 79 项测试
 ├── results/                          # CSV / JSON 实验结果
 ├── docs/
 │   ├── demo.gif                      # 10 秒演示动图
@@ -260,44 +271,44 @@ ode-numerical-lab/
 
 ## 工程与验证
 
-- **算法测试**：欧拉法递推结果、改进欧拉法预测–校正手算值、RK4 一步的四阶 Taylor 展开、
-  步长对齐规则、无效输入、右端函数非有限值与发散情形。
-- **表达式测试**：标量与向量求值、优先级、常见函数、Unicode 减号 / π / 乘号归一化；
-  拒绝属性访问、下标、lambda、列表推导、未知函数与危险调用。
-- **分析测试**：误差指标与数组直接计算一致、最大误差与终点误差区分、两种算例下观测阶接近理论值、
-  步长逐次减半、零误差时不崩溃。
-- **界面测试**：使用 Streamlit 官方 `AppTest` 覆盖默认渲染、切换步长、切换预设、
-  隐藏精确解、非法函数表达式、非法区间、初始值不一致警告与恢复预设参数。
+- **分层结构**：纯数值计算在 `ode_lab/solvers.py`，误差与收敛阶在 `ode_lab/analysis.py`，表达式解析在 `ode_lab/expressions.py`，预设参数在 `ode_lab/benchmarks.py`，绘图在 `ode_lab/plotting.py`，Streamlit 页面逻辑只在 `app.py`。算法和分析可以脱离页面单独测试、导入和复用。
+- **表达安全**：AST 白名单直接解释执行；变量、函数、语法、长度和节点数均有限制，解析与求值异常转为中文提示。实现细节和输入规则见上文“表达式解析与安全”。
 - **复现校验**：`scripts/run_experiments.py --check` 已在本地通过；GitHub Actions 工作流每次 push / PR
   在 Ubuntu + Python 3.11 上执行同样的 `pytest` 与 `--check` 两条命令，当前 `main` 分支的 CI 已通过（见顶部 badge）。
-- **表达安全**：表达式由已验证的 AST 直接解释执行，不使用 `eval` / `exec`，不允许属性访问或任意导入。
 - **依赖固定**：`requirements.txt` 固定 `numpy==2.4.6`、`pandas==2.3.3`、`plotly==7.1.0`、`streamlit==1.68.0`。
 
-本地实测结果（Windows、Python 3.11.8、上述依赖）：
+### 关键测试点
+
+- 三种方法在已知解析解上的误差范围：`test_methods_have_expected_accuracy_on_exponential_problem`（`tests/test_solvers.py`）。
+- 输出数组长度为 `N + 1`、初值被严格保留：`test_all_methods_preserve_initial_condition_and_grid_length` 与 `test_solution_grid_and_metadata`。
+- 目标步长不能整除区间时的实际步长、步数和对齐：`test_grid_lands_on_endpoint_when_target_step_does_not_divide_interval`。
+- 收敛阶接近 1、2、4：`test_benchmark_convergence_orders_match_theory`、`test_second_validation_case_orders_match_theory`（`tests/test_analysis.py`）。
+- 非法表达式、`x_end <= x0`、右端函数或精确解出现非有限值时的可读提示：`test_invalid_expression_is_reported_as_error_not_exception`、`test_invalid_interval_is_reported_as_error_not_exception`、`test_nonfinite_rhs_is_reported_as_error_not_exception`、`test_nonfinite_exact_solution_is_reported_as_error_not_exception`（`tests/test_app.py`）。
+- 算法边界情况：欧拉递推、改进欧拉预测–校正手算值、RK4 一步四阶 Taylor、非整除步长网格、目标步长大于区间、初始值不一致警告、未知方法、非有限 RHS、截断精度和零误差序列。
+- 表达式安全：标量/向量求值、优先级、函数白名单、长度限制，以及拒绝属性访问、下标、lambda、列表推导、未知函数、导入和危险调用（`tests/test_expressions.py`）。
+- 界面交互：默认渲染、切换步长、切换预设、隐藏精确解、非法输入错误提示、初始值不一致警告、恢复预设参数（`tests/test_app.py`，基于 Streamlit 官方 `AppTest`）。
+
+本地实测结果（Windows、Python 3.11.8、上述依赖，79 项测试）：
 
 ```text
 python -m pytest -q
-73 passed
+79 passed
 
 python scripts/run_experiments.py --check
 OK：已有结果与重新计算结果一致
 ```
 
-## 边界与设计取舍
+## 适用范围与局限性
 
-- **范围**：只处理一阶标量初值问题 `y' = f(x, y)`；不处理高阶方程、方程组、边值问题或延迟微分方程。
-  高阶标量方程可通过引入新变量化为方程组，但这不在当前实现范围内。
-- **固定步长**：三种方法均为固定步长单步法，不含自适应步长、误差估计器或步长控制器。
-  显式方法在刚性问题上可能出现稳定步长限制，此时应换用隐式方法。
-- **精确解来源**：本项目没有符号求解模块；自定义方程时，精确解需要手动填写。
-  这样做是为了把范围保持在数值方法本身，并避免把符号求解的正确性混入误差对比。
+- **只支持一阶标量常微分方程**：当前处理 `y' = f(x, y)` 的初值问题；不支持高阶方程、一阶方程组、边值问题或延迟微分方程。高阶标量方程可以通过引入新变量化为方程组，但这不在当前实现范围内。
+- **只使用固定步长显式单步法**：欧拉法、改进欧拉法和 RK4 都是显式单步法；不含自适应步长、误差估计器、步长控制、稠密输出或事件检测。
+- **误差分析需要精确解或可信参考解**：当前版本只接受用户手填的解析精确解；没有精确解时只能展示数值解，不能计算误差、误差表和收敛阶。真实问题若没有解析解，需要使用高精度参考解或步长加倍法等误差估计手段，后者尚未在本项目中实现。
+- **不适用于刚性方程的一般性求解**：显式方法的稳定域有限，刚性方程会迫使步长取得非常小；本项目没有隐式方法或刚性方程专用求解器，不应把它当作刚性问题的通用求解工具。
+- **浮点精度和步长过小时会出现舍入误差平台**：所有计算使用 `float64`。当截断误差降到与舍入误差相当（约 $10^{-15}$ 量级）后，继续减小步长不会再按理论斜率降低误差，观测阶会开始波动，甚至可能出现误差平台或轻微反弹。第二算例 `y' = y` 在 `N=640` 时 RK4 的观测阶降到约 3.987 就是这个现象；这不表示理论上 RK4 只有三阶。
+- **精确解由使用者负责**：项目没有符号求解模块；自定义方程时，精确解需要手动填写。应用只检查精确解在 `x₀` 处是否与 `y₀` 一致，无法验证该表达式是否在整个区间上满足原方程。这样做是为了把范围保持在数值方法本身，并避免把符号求解的正确性混入误差对比。
 - **误差指标**：收敛阶使用最大绝对误差；同时展示终点误差是为了说明二者不等价。
-  若误差已经降到机器精度附近（约 $10^{-15}$ 量级），观测阶会被舍入误差扰动。
-- **成本**：欧拉法、改进欧拉法、RK4 每步分别需要 1、2、4 次右端函数求值。
-  本项目报告的是误差与收敛阶，没有把“相同精度下的实际耗时”当作已完成指标；运行时性能取决于实现语言、
-  表达式和步数，如需性能结论应另做基准测试。
-- **形态**：当前是一个可在本地运行的 Streamlit 应用，不是已经部署到公网的在线服务；
-  README 中的截图和 GIF 都来自这台机器上的真实运行。项目不调用任何在线模型或外部 API。
+- **成本**：欧拉法、改进欧拉法、RK4 每步分别需要 1、2、4 次右端函数求值。本项目报告的是误差与收敛阶，没有把“相同精度下的实际耗时”当作已完成指标；运行时性能取决于实现语言、表达式和步数，如需性能结论应另做基准测试。
+- **形态**：当前是一个可在本地运行的 Streamlit 应用，不是已经部署到公网的在线服务；README 中的截图和 GIF 都来自这台机器上的真实运行。项目不调用任何在线模型或外部 API。
 
 ## 简历与面试
 
