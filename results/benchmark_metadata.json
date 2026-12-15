@@ -1,0 +1,48 @@
+{
+  "project": "ODE Numerical Lab",
+  "generated_by": "scripts/run_experiments.py",
+  "error_norm": "E(h) = max_n |y_n - y*(x_n)| over all grid points",
+  "observed_order": "p = log(E_prev / E) / log(h_prev / h) using max_abs_error",
+  "step_size_rule": "N = ceil((x_end - x0) / target_h); h = (x_end - x0) / N",
+  "runtime": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3"
+  },
+  "benchmark": {
+    "key": "benchmark",
+    "title": "基准 · 衰减强迫方程",
+    "equation": "y' = -2*y + x",
+    "x0": 0.0,
+    "y0": 1.0,
+    "x_end": 3.0,
+    "exact_solution": "5/4*exp(-2*x) + x/2 - 1/4",
+    "target_h": 0.1,
+    "effective_h": 0.1,
+    "n_steps": 30,
+    "convergence_step_counts": [
+      20,
+      40,
+      80,
+      160,
+      320,
+      640
+    ]
+  },
+  "validation_case": {
+    "key": "exponential",
+    "title": "指数增长 · y′ = y",
+    "equation": "y' = y",
+    "x0": 0.0,
+    "y0": 1.0,
+    "x_end": 1.0,
+    "exact_solution": "exp(x)",
+    "convergence_step_counts": [
+      20,
+      40,
+      80,
+      160,
+      320,
+      640
+    ]
+  }
+}

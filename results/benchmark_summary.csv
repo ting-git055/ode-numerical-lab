@@ -1,0 +1,4 @@
+method,method_label,theoretical_order,n_steps,h,target_h,endpoint_abs_error,max_abs_error,x_at_max_error
+euler,欧拉法,1,30,0.1,0.1,0.001551015171726178,0.0502493014643029,0.5
+improved_euler,改进欧拉法,2,30,0.1,0.1,0.0001473883932323616,0.003575502535697161,0.5
+rk4,RK4,4,30,0.1,0.1,2.929582996191726e-07,7.246192324505962e-06,0.5

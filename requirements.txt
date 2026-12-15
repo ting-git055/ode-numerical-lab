@@ -1,0 +1,5 @@
+# Runtime dependencies (pinned for reproducible experiments)
+numpy==2.4.6
+pandas==2.3.3
+plotly==7.1.0
+streamlit==1.68.0
