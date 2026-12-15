@@ -1,5 +1,7 @@
 # 简历描述与面试要点
 
+GitHub 仓库：<https://github.com/ting-git055/ode-numerical-lab>
+
 以下内容只使用本仓库中已经完成并验证过的事实。数字来源见文末“证据索引”。
 
 ## 一句话项目描述
@@ -70,6 +72,6 @@
 | 第二算例 0.998 / 1.998 / 3.987 | [`results/validation_exponential_convergence.csv`](../results/validation_exponential_convergence.csv) |
 | `h=0.1` 误差表 | [`results/benchmark_summary.csv`](../results/benchmark_summary.csv) |
 | 73 项测试通过 | `python -m pytest -q`；测试位于 [`tests/`](../tests/) |
-| 实验可复现 | `python scripts/run_experiments.py --check` 与 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
+| 实验可复现 | `python scripts/run_experiments.py --check`；GitHub Actions 的 CI 已在 `main` 上通过，配置见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
 | 界面与 10 秒 GIF | [`docs/images/`](images/)、[`docs/demo.gif`](demo.gif)；由 [`scripts/capture_assets.py`](../scripts/capture_assets.py) 生成 |
 | 项目形态与运行方法 | [`README.md`](../README.md) |

@@ -2,6 +2,9 @@
 
 > 同一个初值问题，分别用欧拉法、改进欧拉法和 RK4 求解：调步长、看误差、验证收敛阶。
 
+[GitHub 仓库](https://github.com/ting-git055/ode-numerical-lab) ·
+[![CI](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml)
+
 `Python 3.11` · `NumPy 2.4.6` · `Streamlit 1.68.0` · `Plotly 7.1.0` · `73 项测试通过`
 
 ![ODE 数值解法实验台界面](docs/images/app-overview.png)
@@ -164,7 +167,7 @@ $$
 要求 Python 3.11（本项目在 Python 3.11.8、Windows 下开发和验证）。
 
 ```bash
-git clone <你的 GitHub 仓库地址>
+git clone https://github.com/ting-git055/ode-numerical-lab.git
 cd ode-numerical-lab
 
 python -m venv .venv
@@ -265,8 +268,8 @@ ode-numerical-lab/
   步长逐次减半、零误差时不崩溃。
 - **界面测试**：使用 Streamlit 官方 `AppTest` 覆盖默认渲染、切换步长、切换预设、
   隐藏精确解、非法函数表达式、非法区间、初始值不一致警告与恢复预设参数。
-- **复现校验**：`scripts/run_experiments.py --check` 已在本地通过；GitHub Actions 工作流配置了同样的
-  `pytest` 与 `--check` 两条命令，每次 push / PR 触发。
+- **复现校验**：`scripts/run_experiments.py --check` 已在本地通过；GitHub Actions 工作流每次 push / PR
+  在 Ubuntu + Python 3.11 上执行同样的 `pytest` 与 `--check` 两条命令，当前 `main` 分支的 CI 已通过（见顶部 badge）。
 - **表达安全**：表达式由已验证的 AST 直接解释执行，不使用 `eval` / `exec`，不允许属性访问或任意导入。
 - **依赖固定**：`requirements.txt` 固定 `numpy==2.4.6`、`pandas==2.3.3`、`plotly==7.1.0`、`streamlit==1.68.0`。
 
