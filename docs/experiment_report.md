@@ -224,7 +224,7 @@ python scripts/run_experiments.py --check
 
 本地结果：
 
-- `pytest`: **79 passed**；
+- `pytest`: **88 passed**；
 - `run_experiments.py --check`: 通过（重新计算的数值与已提交结果在设定容差内一致）。
 
 `--check` 的容差为：数值列相对误差 `1e-7`、绝对误差 `1e-12`，文本列一致；同时比较元数据中的基准方程、

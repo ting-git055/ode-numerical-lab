@@ -40,6 +40,8 @@ def test_error_metrics_are_consistent_with_arrays() -> None:
     assert metrics.endpoint_abs_error == pytest.approx(errors[-1])
     assert metrics.max_abs_error == pytest.approx(errors.max())
     assert metrics.x_at_max_error == pytest.approx(solution.x[int(np.argmax(errors))])
+    assert metrics.max_abs_error > metrics.endpoint_abs_error
+    assert metrics.x_at_max_error == pytest.approx(0.5)
 
 
 def test_summarize_solutions_reuses_common_exact_values() -> None:
@@ -105,6 +107,25 @@ def test_second_validation_case_orders_match_theory() -> None:
         subset = study[study["method"] == method].dropna(subset=["observed_order"])
         final_order = float(subset.iloc[-1]["observed_order"])
         assert final_order == pytest.approx(theory, abs=0.05), method
+
+
+def test_observed_order_matches_manual_error_ratio() -> None:
+    study = convergence_study(
+        lambda x, y: y, 0.0, 1.0, 1.0, np.exp, (20, 40, 80)
+    )
+    for method in ("euler", "improved_euler", "rk4"):
+        subset = study[study["method"] == method].reset_index(drop=True)
+        for index in (1, 2):
+            previous_error = float(subset.loc[index - 1, "max_abs_error"])
+            current_error = float(subset.loc[index, "max_abs_error"])
+            previous_h = float(subset.loc[index - 1, "h"])
+            current_h = float(subset.loc[index, "h"])
+            expected = math.log(previous_error / current_error) / math.log(
+                previous_h / current_h
+            )
+            assert float(subset.loc[index, "observed_order"]) == pytest.approx(
+                expected, rel=1e-12, abs=1e-12
+            )
 
 
 def test_convergence_halves_step_size_each_row() -> None:

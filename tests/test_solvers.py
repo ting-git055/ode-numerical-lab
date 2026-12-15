@@ -103,6 +103,34 @@ def test_methods_have_expected_accuracy_on_exponential_problem() -> None:
     assert errors["euler"] > errors["improved_euler"] > errors["rk4"]
 
 
+@pytest.mark.parametrize(
+    ("method", "theoretical_order"),
+    [("euler", 1.0), ("improved_euler", 2.0), ("rk4", 4.0)],
+)
+def test_observed_orders_on_exponential_problem_match_theory(
+    method: str, theoretical_order: float
+) -> None:
+    errors = []
+    for n_steps in (20, 40, 80, 160):
+        solution = solve_fixed_steps(
+            lambda x, y: y, x0=0.0, y0=1.0, x_end=1.0, n_steps=n_steps, method=method
+        )
+        errors.append(float(np.max(np.abs(solution.y - np.exp(solution.x)))))
+
+    observed_order = np.log2(errors[-2] / errors[-1])
+    assert observed_order == pytest.approx(theoretical_order, abs=0.05)
+
+
+def test_solver_contract_does_not_require_an_exact_solution() -> None:
+    # The solver API only needs the right-hand side, initial value, interval and
+    # N.  No exact solution or symbolic representation enters this layer.
+    solution = solve_fixed_steps(
+        lambda x, y: -2.0 * y + x * x, x0=0.0, y0=1.0, x_end=2.0, n_steps=25, method="rk4"
+    )
+    assert solution.y.shape == (26,)
+    assert np.isfinite(solution.y).all()
+
+
 def test_grid_lands_on_endpoint_when_target_step_does_not_divide_interval() -> None:
     step_count = n_steps_for_target_h(0.0, 3.0, 0.4)
     assert step_count == 8

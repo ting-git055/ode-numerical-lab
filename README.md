@@ -5,7 +5,7 @@
 [GitHub 仓库](https://github.com/ting-git055/ode-numerical-lab) ·
 [![CI](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ting-git055/ode-numerical-lab/actions/workflows/ci.yml)
 
-`Python 3.11` · `NumPy 2.4.6` · `Streamlit 1.68.0` · `Plotly 7.1.0` · `79 项测试通过`
+`Python 3.11` · `NumPy 2.4.6` · `Streamlit 1.68.0` · `Plotly 7.1.0` · `88 项测试通过`
 
 ![ODE 数值解法实验台界面](docs/images/app-overview.png)
 
@@ -25,7 +25,7 @@
   并自动执行 `N = 20 → 640` 的步长减半实验，估计每种方法的观测收敛阶。
 - **交互式可视化**：用 Streamlit 搭建实验台界面，用 Plotly 绘制可缩放、可悬停的图形；
   提供误差表与结果 CSV 下载。
-- **可复现的工程配套**：固定依赖版本、命令行实验脚本、79 项 pytest / Streamlit AppTest 测试、
+- **可复现的工程配套**：固定依赖版本、命令行实验脚本、88 项 pytest / Streamlit AppTest 测试、
   GitHub Actions 工作流、真实运行截图和 10 秒演示 GIF。
 
 ## 演示
@@ -191,7 +191,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-当前测试结果：**79 passed**。
+当前测试结果：**88 passed**。
 
 ### 复现实验数据
 
@@ -255,7 +255,7 @@ ode-numerical-lab/
 ├── scripts/
 │   ├── run_experiments.py            # 生成 / 校验可复现实验数据
 │   └── capture_assets.py             # 截屏与 10 秒 GIF
-├── tests/                            # 79 项测试
+├── tests/                            # 88 项测试
 ├── results/                          # CSV / JSON 实验结果
 ├── docs/
 │   ├── demo.gif                      # 10 秒演示动图
@@ -282,17 +282,19 @@ ode-numerical-lab/
 - 三种方法在已知解析解上的误差范围：`test_methods_have_expected_accuracy_on_exponential_problem`（`tests/test_solvers.py`）。
 - 输出数组长度为 `N + 1`、初值被严格保留：`test_all_methods_preserve_initial_condition_and_grid_length` 与 `test_solution_grid_and_metadata`。
 - 目标步长不能整除区间时的实际步长、步数和对齐：`test_grid_lands_on_endpoint_when_target_step_does_not_divide_interval`。
-- 收敛阶接近 1、2、4：`test_benchmark_convergence_orders_match_theory`、`test_second_validation_case_orders_match_theory`（`tests/test_analysis.py`）。
-- 非法表达式、`x_end <= x0`、右端函数或精确解出现非有限值时的可读提示：`test_invalid_expression_is_reported_as_error_not_exception`、`test_invalid_interval_is_reported_as_error_not_exception`、`test_nonfinite_rhs_is_reported_as_error_not_exception`、`test_nonfinite_exact_solution_is_reported_as_error_not_exception`（`tests/test_app.py`）。
+- 观测阶接近理论阶 1、2、4：`test_observed_orders_on_exponential_problem_match_theory`（`tests/test_solvers.py`），以及 `test_benchmark_convergence_orders_match_theory`、`test_second_validation_case_orders_match_theory`（`tests/test_analysis.py`）。
+- 最大绝对误差、终点误差和观测阶公式：`test_error_metrics_are_consistent_with_arrays` 检查终点误差、最大值、最大值位置和二者不等价；`test_observed_order_matches_manual_error_ratio` 用误差比手动重算并核对 `observed_order`。
+- 无精确解时的行为：`test_solver_contract_does_not_require_an_exact_solution` 验证求解器层不依赖精确解；`test_hiding_exact_solution_removes_error_views` 验证界面只展示数值解并隐藏误差/收敛阶视图。
+- 非法表达式、`x_end <= x0`、步数超过上限、右端函数或精确解出现非有限值时的可读提示：`test_invalid_expression_is_reported_as_error_not_exception`、`test_invalid_interval_is_reported_as_error_not_exception`、`test_too_many_steps_is_reported_as_error_not_exception`、`test_nonfinite_rhs_is_reported_as_error_not_exception`、`test_nonfinite_exact_solution_is_reported_as_error_not_exception`（`tests/test_app.py`）。
 - 算法边界情况：欧拉递推、改进欧拉预测–校正手算值、RK4 一步四阶 Taylor、非整除步长网格、目标步长大于区间、初始值不一致警告、未知方法、非有限 RHS、截断精度和零误差序列。
 - 表达式安全：标量/向量求值、优先级、函数白名单、长度限制，以及拒绝属性访问、下标、lambda、列表推导、未知函数、导入和危险调用（`tests/test_expressions.py`）。
-- 界面交互：默认渲染、切换步长、切换预设、隐藏精确解、非法输入错误提示、初始值不一致警告、恢复预设参数（`tests/test_app.py`，基于 Streamlit 官方 `AppTest`）。
+- 界面关键交互：默认渲染、切换步长、切换预设、自定义方程、隐藏精确解、非法输入错误提示、初始值不一致警告、恢复预设参数、三个 CSV 下载的列结构与文件名校验（`tests/test_app.py`，基于 Streamlit 官方 `AppTest`）。
 
-本地实测结果（Windows、Python 3.11.8、上述依赖，79 项测试）：
+本地实测结果（Windows、Python 3.11.8、上述依赖，88 项测试）：
 
 ```text
 python -m pytest -q
-79 passed
+88 passed
 
 python scripts/run_experiments.py --check
 OK：已有结果与重新计算结果一致
